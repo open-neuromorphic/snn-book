@@ -26,11 +26,11 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       # `npm install`, not `npm ci` — package-lock.json is gitignored, so
       # there is no lockfile in the checkout to install from.
@@ -44,16 +44,16 @@ jobs:
     name: Static site
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Nix gives CI the exact toolchain from flake.nix — the same one
       # `nix develop` provides locally. One environment definition for both,
       # so there is nothing to keep in sync.
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@v23
 
       - name: Cache the Nix store
-        uses: nix-community/cache-nix-action@v6
+        uses: nix-community/cache-nix-action@v7
         with:
           primary-key: nix-html-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
           restore-prefixes-first-match: nix-html-${{ runner.os }}-
@@ -84,7 +84,7 @@ jobs:
           }
 
       - name: Upload the site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: _build/html
@@ -94,17 +94,17 @@ jobs:
     name: PDF
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@v23
 
       # Separate cache key from the html job: this closure additionally holds
       # texlive + inkscape and is far larger. If build time is still a concern,
       # slim `texliveFull` in flake.nix to a custom scheme, or push the closure
       # to a Cachix cache.
       - name: Cache the Nix store
-        uses: nix-community/cache-nix-action@v6
+        uses: nix-community/cache-nix-action@v7
         with:
           primary-key: nix-pdf-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
           restore-prefixes-first-match: nix-pdf-${{ runner.os }}-
@@ -126,7 +126,7 @@ jobs:
           ls -lh snnbook.pdf
 
       - name: Upload the PDF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snnbook-pdf
           path: snnbook.pdf
