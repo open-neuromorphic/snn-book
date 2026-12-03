@@ -2,7 +2,8 @@
 # Building a Fully-Connected SNN
 
 Now that we have established how spiking neurons can be connected, we can use
-these principles to construct our first complete SNN. Fully connected networks
+these principles to construct the line orientation network introduced in
+[](#snn). Fully connected networks
 are among the simplest architectures to implement, and are useful for
 understanding how spikes propagate through multiple populations of neurons. In
 this section, we first implement the dynamics of a population of spiking
@@ -19,6 +20,19 @@ layers, referred to as *hidden layers*. The input layer can be a population of
 spiking neurons, or it can simply denote the sources of the signals supplied to
 the network. In this chapter, we assume that these inputs have already been
 encoded as spike trains.
+
+With respect to the connections between two successive layers, the first layer
+is presynaptic and the second is postsynaptic. A hidden layer is therefore
+postsynaptic with respect to one weight matrix and presynaptic with respect to
+the next.
+
+```{note} Multilayer perceptrons (MLPs)
+The term fully connected is used here in a layer-wise sense. Every neuron in
+one layer can project to every neuron in the next layer, but not necessarily
+to every neuron in the entire network. This feedforward architecture is
+analogous to that of a multilayer perceptron (MLP), with the static activation
+functions replaced by stateful spiking neurons.
+```
 
 For a network with $N_0$ inputs, a hidden layer of $N_1$ neurons, and an output
 layer of $N_2$ neurons, two weight matrices are defined, $\mathbf{W}^{(1)}$ of
@@ -40,7 +54,7 @@ SNNs in which neurons are interconnected in a cyclic fashion, referred to as
 recurrent SNNs. For example, a population of neurons could receive synaptic
 inputs from itself, in addition to those from the preceding layer. Such networks
 can be useful when the desired dynamics involve feedback, such as when
-generating rhythmic patterns of activity. In the following
+generating rhythmic patterns of activity [@nourse2023sns]. In the following
 examples, we limit our discussion to feedforward architectures.
 
 ```{note} Recurrence in feedforward SNNs
@@ -58,7 +72,8 @@ A fully connected spiking layer combines two operations: the calculation of the
 synaptic input to a population of neurons, and the calculation of the neural
 response to this input. To perform the first operation, we use the matrix-vector
 product in Eq. {eq}`eq:snn-matrix-input`. For the second operation, we use the
-$\texttt{LIF}$ neuron introduced in [](#sec:spk-nrn-lif).
+Leaky Integrate-and-Fire ($\texttt{LIF}$) neuron introduced in
+[](#sec:spk-nrn-lif).
 
 To simplify the representation of the neural dynamics, we set the resting
 potential to zero and combine the membrane time constant and simulation timestep
@@ -88,6 +103,47 @@ could also be independently specified for each neuron. When a neuron generates a
 spike, the value of the firing threshold is subtracted from its membrane
 potential (reset by subtraction). We initialize all membrane potentials to zero
 before the first simulation step.
+
+```{note} Interpreting a neuron as a temporal filter
+The leak and integration operations in Eq. {eq}`eq:snn-lif` can also be
+expressed as a temporal convolution. To see this, consider a neuron initially
+at rest, with no reset. By substituting the membrane potential at each previous
+timestep into the update equation, we obtain
+
+$$
+U[t] = I[t] + \beta I[t-1] + \beta^2 I[t-2] + \cdots
+$$
+
+Each previous input contributes to the present membrane potential, with a
+weight which decreases exponentially with the elapsed time. Defining a causal
+kernel $\kappa[k]=\beta^k$ for $k\geq 0$, and zero otherwise, the sum is the
+convolution $(\kappa * I)[t]$. Here and below, we take inputs and spikes before
+$t=0$ to be zero. Setting $\beta=1$ gives the corresponding non-leaky IF
+integrator over a finite input sequence, with the reset still to be applied.
+
+We can also account for reset by subtraction. Using the *pre-reset* membrane
+potential $U$ in Eq. {eq}`eq:snn-lif`, the full voltage equation becomes
+
+$$
+U[t] = (\kappa * I)[t] + (\eta * S)[t],
+$$
+
+where $\eta[k]=-V_\text{thr}\beta^k$ for $k\geq 1$, and zero otherwise.
+The second kernel describes the effect of previously generated output spikes
+on the membrane potential. We still need to compute
+$S[t]=\Theta(U[t]-V_\text{thr})$ at each timestep. The voltage is thus a sum
+of filtered inputs and filtered past outputs, but the complete spiking neuron
+is nonlinear due to thresholding and the feedback of its own spikes.
+
+This interpretation is closely related to the Spike Response Model (SRM),
+which is described in [Section 6.4 of Neuronal Dynamics][srm-reading]
+[@gerstner2014neuronal]. The SRM allows more general temporal kernels to be
+used to represent neural and synaptic dynamics. We return to this filter-based
+interpretation when we construct convolutional SNNs in
+[](#sec:snn-convolutional).
+
+[srm-reading]: https://neuronaldynamics.epfl.ch/online/Ch6.S4.html
+```
 
 Note that the equations governing the dynamics of the neurons are not dependent
 on how the neurons are connected. The same neural model can be used with any of
@@ -183,7 +239,7 @@ be taken to ensure that the simulation is consistent with the intended network
 dynamics.
 ```
 
-For an example of a network with two layers, we retain the weight matrix
+For our line orientation network, we retain the weight matrix
 $\mathbf{W}^{(1)}$ from the previous section, and define an additional matrix
 $\mathbf{W}^{(2)}$ connecting the two neurons in the first layer to two neurons
 in the second layer.
@@ -221,7 +277,9 @@ trains.
 ## Choosing an output layer
 
 Thus far, we have assumed that all neurons in the network, including the neurons
-in the output layer, are spiking. However, the output layer of an SNN should be
+in the output layer, are spiking. In our line orientation example, the first
+output neuron represents a vertical line, and the second a horizontal line.
+However, the output layer of an SNN should be
 selected based on the type of information the network is intended to produce.
 For some applications, it is desirable to retain the output in the form of
 spikes, particularly if the output of the network will be used as the input to
@@ -243,10 +301,19 @@ r_i = \frac{n_i}{T\Delta t}.
 If $\Delta t$ is expressed in seconds, the firing rate is expressed in Hz. For a
 classification task, we could assign one neuron to each of the possible classes,
 and select the class corresponding to the neuron which generates the most
-spikes. Alternatively, we could use the timing of the first spike from each
+spikes. This is the decoding rule we use for our line orientation example. If
+the spike counts are equal, the decoder must specify how ties are handled
+(e.g., returning an undetermined orientation). Alternatively, we could use the
+timing of the first spike from each
 output neuron, or some other property of the spike trains. If no output neuron
 spikes, a decoder based on the first spike cannot make a prediction without an
 additional convention.
+
+A decoding operation can also produce a continuously valued trace from a
+spiking output layer. For example, by exponentially filtering the output spikes
+we can obtain a time-varying estimate of their activity, rather than a single
+count over the entire simulation. This is a separate operation from replacing
+the spiking output neurons with non-spiking neurons.
 
 In addition to decoding spike trains, it is possible to define an output layer
 which does not generate spikes. For example, by removing the threshold and reset
@@ -266,7 +333,8 @@ layer. Setting $\beta_\text{out}=0$ results in an instantaneous linear readout
 of these spikes. For regression tasks, the values of the output neurons can
 represent continuous quantities, such as the position of an object. For control
 applications, they can represent commands sent to a physical system, such as the
-desired torque of a motor. For classification, we could select the neuron
+desired torque of a motor (for examples of continuous readouts in robotic
+control, see [@nourse2023sns]). For classification, we could select the neuron
 with the largest membrane potential at the end of the simulation, or use an
 average of the membrane potentials over time.
 
@@ -278,6 +346,17 @@ rapidly to changes in neural activity, but may fluctuate more between spikes.
 Note that using a non-spiking output layer does not negate the use of spikes to
 propagate information throughout the remainder of the network.
 
+```{note} Output representations and loss functions
+The choice of output layer and decoding operation also determines how we can
+quantify the error of the network during training. For classification, one
+option is to use the spike counts or output membrane potentials as class
+scores and apply a cross-entropy loss. For regression or control, a continuous
+readout can be compared with a desired signal using a mean squared error.
+These losses describe the desired behavior of the network; determining how to
+adjust the weights to minimize them is a separate problem. These topics are
+introduced in @training and [](#surrogate_gradients).
+```
+
 ## Simulating the SNN
 
 Once the network architecture and parameters have been defined, the SNN can be
@@ -287,7 +366,11 @@ sections, we can simulate an arbitrary number of fully connected spiking layers
 for an arbitrary duration. At each timestep, the input spiking states are
 applied to the first layer, the activity of each successive layer is calculated,
 and the membrane potentials of all neurons are retained for use at the next
-timestep.
+timestep. In the instantaneous synapse model used here, there are no separate
+synaptic state variables. If we instead used Eq. {eq}`eq:snn-filtered-matrix`,
+the decaying synaptic input would also be retained and updated at each timestep.
+This synaptic state is distinct from the fixed weight matrix, which only changes
+if a learning rule is applied.
 
 As an example, we simulate the previously defined network of three inputs, two
 hidden neurons, and two output neurons. We construct a set of spike trains such
@@ -340,6 +423,58 @@ simulation can be dependent on the order in which the inputs are presented.
 Conversely, if the network is being used to process a continuous stream of
 information, such as data from a sensor, it may be desirable to retain the
 neural states for the entire duration of the stream.
+
+To determine whether this network performs the classification task described
+at the start of the chapter, we can present each line independently. For both
+orientations we present the corresponding sensor spikes for six consecutive
+timesteps, followed by two timesteps without input. We initialize the membrane
+potentials to zero for each of these simulations, such that the classification
+of one line does not affect the classification of the other.
+
+```python
+labels = ["vertical", "horizontal"]
+patterns = np.array([[1., 0., 1.], [0., 1., 0.]])
+
+for pattern in patterns:
+    states = [np.zeros(W.shape[0]) for W in weights]
+    counts = np.zeros(2)
+    for t in range(8):
+        spk_in = pattern if t < 6 else np.zeros(3)
+        layer_spikes, states = dense_step(spk_in, states, weights)
+        counts += layer_spikes[-1]
+    if counts[0] == counts[1]:
+        prediction = "undetermined"
+    else:
+        prediction = labels[np.argmax(counts)]
+    print(counts, prediction)
+```
+
+The resulting spike counts are `[7., 2.]` for the vertical line and `[0., 2.]`
+for the horizontal line. As such, the network correctly classifies both of the
+input patterns for which it was designed. Note that it is not necessary for
+only the correct output neuron to spike, provided that it generates more
+spikes than the other neuron. This is a demonstration using two prescribed
+patterns, not evidence that the network will classify arbitrary images.
+
+```{exercise} Limitations of the sensor arrangement
+:label: snn-exercise-sensor
+
+Suppose the vertical line is translated such that it no longer passes through
+either of the two sensors used to detect it. If none of the three input neurons
+spikes, what orientation will the network predict when initialized from rest?
+How could we alter the spatial organization of the network to address this?
+```
+
+```{solution} snn-exercise-sensor
+:label: snn-solution-sensor
+:class: dropdown
+
+With no input spikes and all membrane potentials initially at zero, no neurons
+will generate spikes. Both output counts will be zero, so the decoder returns
+an undetermined orientation. We could sample the image with more sensors, and
+use neurons with the same pattern of connectivity to detect a line at multiple
+locations. This is the approach we take in [](#sec:snn-convolutional).
+```
 
 ```{exercise} Processing information over time
 :label: snn-exercise-memory
