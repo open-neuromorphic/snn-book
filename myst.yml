@@ -56,10 +56,11 @@ project:
             - file: topics/1_3_2_temp-enc.md
             - file: topics/1_3_3_decoding.md
         # - file: topics/1_4_event_representations.md
-        # - file: topics/1_5_snn.md
-          # children:
-            # - file: topics/1_5_1_why-snns.md
-            # - file: topics/1_5_2_snn-basics.md
+        - file: topics/1_5_snn.md
+          children:
+            - file: topics/1_5_1_connections.md
+            - file: topics/1_5_2_ffw_snns.md
+            - file: topics/1_5_3_conv_snns.md
         - file: topics/1_6_plasticity.md
     - file: topics/2_training.md
       children:
