@@ -1,5 +1,5 @@
 (sec:feedforward-snns)=
-# Building a fully-connected SNN
+# Building a Fully-Connected SNN
 
 Now that we have established how spiking neurons can be connected, we can use
 these principles to construct our first complete SNN. Fully connected networks

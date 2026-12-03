@@ -1,5 +1,5 @@
 (sec:convolutional-snns)=
-# Building a convolutional SNN
+# Building a Convolutional SNN
 
 While fully connected SNNs provide a straightforward way to connect populations
 of neurons, they can become inefficient when processing large, spatially

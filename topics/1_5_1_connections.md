@@ -1,5 +1,5 @@
 (sec:connections-in-snns)=
-# Connecting spiking neurons
+# Connecting Spiking Seurons
 
 Just as biological neurons communicate with one another through synaptic
 connections, artificial spiking neurons can be connected together to form
