@@ -1,13 +1,20 @@
 name: CI
 
 # Every PR and every push to main runs the full build: vitest, the static site
-# and the PDF. Nothing is published — the site and PDF land under the run's
-# "Artifacts" section so a reviewer can download and check them.
+# and the PDF. Nothing is published, just uploaded as artifacts.
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+  # The site theme is fetched at build time and is not pinned (see the `clean`
+  # target in the Makefile), so the build can break with no commit to blame --
+  # and it already did once, between the last green run and the next push. This
+  # weekly run makes the "Verify a site was produced" check in build.yml notice
+  # within days instead of at whatever moment someone next cuts a release.
+  # GitHub stops scheduled runs on a repo with 60 days of no activity.
+  schedule:
+    - cron: '0 5 * * 1'
 
 # A newer push to the same branch/PR cancels an in-flight build.
 concurrency:
