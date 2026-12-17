@@ -56,6 +56,25 @@ The book comes in two formats and both are free:
   [latest PDF](https://github.com/open-neuromorphic/snn-book/releases/latest/download/snnbook.pdf)
   is a static snapshot, so the interactive parts are rendered as still images.
 
+## Using this repo as agent skills
+
+The `skills/` directory ships agent skills (SKILL.md format) distilled from
+the released chapters, so you can pull this repo and load foundational SNN
+knowledge directly into your AI agent — ask it to "train an SNN" and it gets
+the book's equations, defaults and a runnable example instead of guessing.
+
+Install them into whatever project you are working in:
+
+```bash
+npx skills add open-neuromorphic/snn-book     # add -g for all projects
+```
+
+Or open *this* repo in your agent: the tracked `.vibe/skills` and
+`.claude/skills` symlinks make all five load as project skills, invocable as
+`/snn-fundamentals`, `/surrogate-gradient-training` and so on. See
+[`skills/README.md`](skills/README.md) for the full list, what each covers,
+and the chapters behind it.
+
 ## What is in version 0.8?
 
 All three topics have opened, each with a first set of draft chapters:
