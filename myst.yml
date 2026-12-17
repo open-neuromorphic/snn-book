@@ -13,7 +13,7 @@ project:
   authors:
     - name: Gaurav, Ramashish
       affiliation: Virginia Tech, USA
-      email: ramashishgaurav@gmail.com
+      email: ramashish.gaurav@gmail.com
     - name: Pedersen, Jens Egholm
       affiliation: Technical University of Denmark
       email: jegpe@dtu.dk
@@ -41,9 +41,10 @@ project:
         - file: topics/0_why_snns.md
     - file: topics/1_foundations.md
       children:
-        # - file: topics/1_1_neuron.md
-          # children:
-            # - file: topics/1_1_1_bio-neurons.md
+        - file: topics/1_1_neuron.md
+          children:
+            - file: topics/1_1_1_biological-neurons.md
+            - file: topics/1_1_2_comp-neurosci.md
             # - file: topics/1_1_2_glial-cells.md
         - file: topics/1_2_spiking.md
           children:
@@ -74,7 +75,7 @@ project:
     - file: topics/3_hardware.md
       children:
         - file: topics/3_1_motivation.md
-        - file: topics/3_2_hw_design_principles.md
+        # - file: topics/3_2_hw_design_principles.md
         # - file: topics/3_3_toolchain.md
         # - file: topics/3_4_interoperability.md
         # - file: topics/3_5_performance_modelling.md
@@ -127,10 +128,12 @@ project:
           level: 1
         - file: topics/1_foundations.md
           level: 0
-        #- file: topics/1_1_neuron.md
-        #  level: 1
-        #- file: topics/1_1_1_bio-neurons.md
-        #  level: 2
+        - file: topics/1_1_neuron.md
+          level: 1
+        - file: topics/1_1_1_biological-neurons.md
+          level: 2
+        - file: topics/1_1_2_comp-neurosci.md
+          level: 2
         #- file: topics/1_1_2_glial-cells.md
         #  level: 2
         - file: topics/1_2_spiking.md
@@ -181,8 +184,8 @@ project:
           level: 0
         - file: topics/3_1_motivation.md
           level: 1
-        - file: topics/3_2_hw_design_principles.md
-          level: 1
+        #- file: topics/3_2_hw_design_principles.md
+        #  level: 1
         #- file: topics/3_3_toolchain.md
         #  level: 1
         #- file: topics/3_4_interoperability.md
