@@ -115,6 +115,9 @@ A higher time-multiplexing ratio buys area efficiency and lowers core-to-core co
 
 A quick calculation shows why high ratios are so practical. A datapath in an advanced node can finish a simple neuron update in a few nanoseconds, so within a one-millisecond time step it can work through on the order of $10^5$ neurons in sequence before the step comes due. A biological time step thus leaves enormous headroom on silicon, and that headroom is the physical reason one datapath can stand in for thousands of neurons with no loss of real-time behavior. The binding limit is not time at all but the memory bandwidth needed to stream those neuron states past the datapath, which brings the discussion back to memory.
 
+```{anywidget} /_widgets/hw-multiplexing.mjs
+```
+
 ```{figure} /assets/images/hw_multiplexing.svg
 :name: fig:hw-mux
 :class: hw-mux-interactive
@@ -165,6 +168,9 @@ A concrete contrast drives the point home. A single event entering a convolution
 Low operation density is not a verdict against event-driven processing, though. It is a signal that the events have to be handled differently. The real design question is how much control and bookkeeping to spend for each unit of useful arithmetic, and it has a spectrum of answers rather than one [@westerink2026sparsity]. An application with little work per event therefore calls for cheaper event-handling at the cost of more wasteful computation.
 
 A recent reassessment finds that event handling, memory access, and instruction control are routinely left out of efficiency claims, which makes reported SNN advantages look more optimistic than they are [@yan2024reconsidering]. How much sparsity is actually usable is disputed as well. The one-to-ten-percent figure from cortex gets quoted often, but reaching high sparsity in a trained deep network usually calls for explicit regularization during training, which can cost accuracy and shift the energy break-even point.
+
+```{anywidget} /_widgets/hw-energy-calculator.mjs
+```
 
 ```{figure} /assets/images/hw_energy_calculator.svg
 :name: fig:hw-energy-calculator
