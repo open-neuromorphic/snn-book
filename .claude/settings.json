@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make html)",
+      "Bash(make html-release)",
+      "Bash(make pdf)",
+      "Bash(make plots)",
+      "Bash(make clean)",
+      "Bash(nix develop --command make pdf)",
+      "Bash(nix develop .#html --command make html)",
+      "Bash(npm install)",
+      "Bash(npm test)",
+      "Bash(npm run skills:examples)",
+      "Bash(npm run skills:bless)",
+      "Bash(nix develop --command npm test)",
+      "Bash(nix develop --command node scripts/check-skill-examples.mjs)",
+      "Bash(git grep *)",
+      "WebFetch(domain:mystmd.org)",
+      "WebFetch(domain:myst-parser.readthedocs.io)"
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+ IF neuron (v_decay=0.0): 11 spikes in 100 steps (rate 110 Hz at dt=1ms)
+LIF neuron (v_decay=0.1): 5 spikes in 100 steps (rate 50 Hz at dt=1ms)
+plot saved to <repo>/skills/snn-fundamentals/examples/lif_step.png

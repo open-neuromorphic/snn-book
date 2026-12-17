@@ -1,0 +1,12 @@
+# Minimal deps to run the skill examples after a bare `git clone`.
+# The book build environment (uv sync / nix develop) is NOT needed for these.
+#
+# Pinned on purpose. The examples' exact stdout is recorded in
+# examples/*.py.expected and checked byte-for-byte by `npm run skills:examples`,
+# in CI as well as locally, so a float formatted differently by another numpy
+# build turns the check red on unchanged code. These are the versions in the
+# project's nix dev shell; the same pins live in pyproject.toml (uv.lock is
+# gitignored, so pyproject is the only pinned place on the devshell path).
+# Bump both files together and re-record with `npm run skills:bless`.
+numpy==2.5.5
+matplotlib==3.11.2
