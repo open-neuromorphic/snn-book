@@ -10,6 +10,9 @@ authors:
 (chapter:hw_design_principles)=
 # Hardware design principles
 
+```{draft}
+```
+
 No two neuromorphic processors look quite alike. The same spiking network can suit one chip well and the next one badly, simply because each design settles its trade-offs differently. This chapter is about those trade-offs and how to reason through them.
 
 We take the design axes one at a time, starting from the substrate and the array template and working toward memory, acceleration, and software. Throughout, each axis is weighed against the same set of key performance indicators, namely latency, energy per inference, area and cost, maximum model size, accuracy, and flexibility. 
