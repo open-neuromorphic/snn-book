@@ -112,7 +112,6 @@ The chapter-wise citations can be found in the web version.
 @book{snnbook2026,
   editor    = {Gaurav, Ramashish and Pedersen, Jens Egholm and Bogdan, Petrut},
   title     = {{Practical Spiking Neural Networks}},
-  publisher = {Open Neuromorphic},
   year      = {2026},
   edition   = {Version 0.8},
   url       = {https://snnbook.net},

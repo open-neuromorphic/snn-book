@@ -71,6 +71,12 @@ describe('cite-this', () => {
     expect(reference(block)).toContain('(Eds.)');
   });
 
+  it('names no publisher (the book is self-published; see #138)', () => {
+    const block = citationBlockFor('nopub.md', '(chapter:nopub)=\n# No Publisher\n\nText.\n');
+    expect(bibtex(block)).not.toMatch(/^\s*publisher\s+=/m);
+    expect(reference(block)).not.toContain('Open Neuromorphic');
+  });
+
   it('reads an author list written flush-left', () => {
     // YAML lets a sequence sit at the same indent as its key, and the chapters
     // in topics/2_* are written that way. A terminator of `\S` ended the block
