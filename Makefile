@@ -1,6 +1,19 @@
 # Convenience targets for the SNN book.
 
-.PHONY: html html-release pdf plots
+.PHONY: html html-release pdf plots clean
+
+# The site theme is NOT pinned: `site.template: book-theme` in myst.yml names a
+# registry entry that resolves to the head of myst-templates/book-theme on every
+# build, and the theme publishes a new version straight to `main`. The theme is
+# ~179 MB unpacked, so it cannot be vendored the way templates/plain_latex_book
+# is; the only pin available would be a jupyter-book that outruns it.
+#
+# Once downloaded it is cached in _build/templates and reused, so an incremental
+# build keeps working with a theme that a clean checkout can no longer load.
+# If you want to pin the theme, do it in myst.yml by replacing `book-theme`
+# with a specific commit hash or tag.
+clean:
+	uv run jupyter-book clean --all --yes
 
 # The site as you preview it locally and as PR builds produce it: no analytics
 # tag, so opening a local or downloaded copy doesn't report hits.
