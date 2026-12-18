@@ -1,3 +1,8 @@
+---
+authors:
+- name: Hadjiivanov, Alexander
+  affiliation: Netherlands eScience Center
+---
 (chapter:rank-order-enc)=
 
 # Rank order encoding
