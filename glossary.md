@@ -138,6 +138,9 @@ membrane potential
 incoming current and triggers a spike on crossing the threshold. Also called
 the neuron's voltage.
 
+membrane time constant
+: A quantity representing the rate of charge and discharge of a neuron membrane.
+
 mismatch
 : Device-to-device variation introduced by the manufacturing process, which
 causes nominally identical analog or mixed-signal neurons on the same chip to
@@ -209,6 +212,10 @@ ReLU
 : Rectified Linear Unit &mdash; the activation function $\max(x, 0)$, widely
 used in {term}`ANNs <ANN>`. A {term}`LIF` neuron's firing-rate curve can be
 tuned to closely approximate it.
+
+resting potential
+: The electric potential that the membrane of a neuron settles to in the absence
+of external stimuli (usually around $-70 mV$ in humans).
 
 SNN
 : [Spiking Neural Network](https://en.wikipedia.org/wiki/Spiking_neural_network)
