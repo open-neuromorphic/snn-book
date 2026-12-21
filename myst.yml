@@ -56,7 +56,7 @@ project:
             - file: topics/1_3_1_rate-enc.md
             - file: topics/1_3_2_temp-enc.md
             - file: topics/1_3_3_decoding.md
-            - file: topics/1_3_3_rank-order-encoding.md
+            - file: topics/1_3_4_rank-order-encoding.md
         # - file: topics/1_4_event_representations.md
         # - file: topics/1_5_snn.md
           # children:
@@ -152,6 +152,8 @@ project:
         - file: topics/1_3_2_temp-enc.md
           level: 2
         - file: topics/1_3_3_decoding.md
+          level: 2
+        - file: topics/1_3_4_rank-order-encoding.md
           level: 2
         #- file: topics/1_4_event_representations.md
         #  level: 1
