@@ -18,7 +18,7 @@
  * Everything in the entry is derived, so there is nothing to keep in sync by
  * hand:
  *
- *   - editors / booktitle / publisher  -> `project:` in myst.yml
+ *   - editors / booktitle              -> `project:` in myst.yml
  *   - edition                          -> `book_version:` of the pdf export
  *   - year                             -> the build year
  *   - authors / title                  -> the page's frontmatter, falling back
@@ -30,6 +30,9 @@
  * Suppressed for the PDF build (a print reader cannot copy from it, and the
  * book is cited as a whole there) and on front/back matter, which is not
  * chapter-like enough to be worth a citation box.
+ *
+ * There is deliberately no `publisher`: the book is self-published. Open
+ * Neuromorphic hosts the project but is not its publisher (issue #138).
  *
  * If the book ever gets a DOI — per release from Zenodo, say — add it to
  * `DOI` below and it will appear in every entry.
@@ -51,8 +54,6 @@ const ANCHOR = 'cite-this';
 
 // Concept DOI for the book, once one exists (e.g. from Zenodo). Empty = omitted.
 const DOI = '';
-
-const PUBLISHER = 'Open Neuromorphic';
 
 // Stem of the BibTeX citation key. The build year is appended to it (BOOK_KEY,
 // below), and each page then adds its own suffix (citationKey), giving
@@ -317,13 +318,12 @@ function citationFor(page, relPath) {
 
   return {
     url,
-    text: `${authors.join('; ')} (${YEAR}). ${page.title}. ${inBook}${EDITION ? ` ${EDITION}.` : ''} ${PUBLISHER}. `,
+    text: `${authors.join('; ')} (${YEAR}). ${page.title}. ${inBook}${EDITION ? ` ${EDITION}.` : ''} `,
     bibtex: formatBibtex('incollection', citationKey(page.label, relPath), [
       ['author', authors.join(' and ')],
       ['title', `{${page.title}}`],
       ['booktitle', BOOK_TITLE],
       ['editor', editors.join(' and ')],
-      ['publisher', PUBLISHER],
       ['year', YEAR],
       ['edition', EDITION],
       ['doi', DOI],
