@@ -52,12 +52,11 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
 
-      - name: Cache the Nix store
-        uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-html-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
-          restore-prefixes-first-match: nix-html-${{ runner.os }}-
-          gc-max-store-size-linux: 4G
+      # No Nix store cache. cache-nix-action merges a restored store database
+      # into the runner's, and since 2026-12-14 that merge fails ("table
+      # ValidPaths has 9 columns but 10 values were supplied") even for a cache
+      # saved minutes earlier by the same Nix version. Without the cache the
+      # jobs take only ~10-30 s longer, since Nix fetches from binary caches.
 
       # The `html` devShell omits texlive/inkscape (PDF-only), so this job
       # doesn't pay for that closure. The shellHook runs `uv sync`, so Python
@@ -98,17 +97,6 @@ jobs:
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
-
-      # Separate cache key from the html job: this closure additionally holds
-      # texlive + inkscape and is far larger. If build time is still a concern,
-      # slim `texliveFull` in flake.nix to a custom scheme, or push the closure
-      # to a Cachix cache.
-      - name: Cache the Nix store
-        uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-pdf-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
-          restore-prefixes-first-match: nix-pdf-${{ runner.os }}-
-          gc-max-store-size-linux: 8G
 
       # `make pdf` = PDF_EXPORT=1 (print-safe cross-references) + DYNSIM_STATIC=1
       # (static PNG fallbacks for the interactive widgets) + the Inkscape
