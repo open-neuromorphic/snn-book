@@ -7,8 +7,10 @@ requires-python = ">=3.10"
 dependencies = [
     "jupyter-book==2.2.0",
     "jupyter-cache",
-    "matplotlib",
-    "numpy",
+    # Pinned to align with skills/requirements.txt. Bump together with 
+    # skills/requirements.txt and re-record with `npm run skills:bless`
+    "matplotlib==3.11.2; python_full_version >= '3.12'",
+    "numpy==2.5.5; python_full_version >= '3.12'",
     "mystmd",
     "bokeh",
 ]

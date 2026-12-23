@@ -1,0 +1,4 @@
+two-neuron encoding of sin: 39 spikes (e=+1, positive half), 39 spikes (e=-1, negative half)
+TTFS latencies: I=0.2 -> 80 steps, I=0.5 -> 50 steps, I=0.9 -> 10 steps
+rate decode of e=+1 neuron over 200 steps: 0.195 spikes/step
+plot saved to <repo>/skills/encoding-decoding/examples/encodings.png

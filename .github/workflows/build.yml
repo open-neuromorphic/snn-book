@@ -37,6 +37,18 @@ jobs:
       - name: Install node dependencies
         run: npm install
 
+      # So `npm test` also runs the skill quickstart examples
+      # (scripts/check-skill-examples.test.mjs), which need numpy/matplotlib.
+      # Python is pinned to the nix dev shell's minor, and skills/requirements.txt
+      # pins the libraries, because the check compares recorded stdout
+      # byte-for-byte — a different build can format a float differently.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install skill example dependencies
+        run: pip install -r skills/requirements.txt
+
       - name: Run vitest
         run: npm test
 
@@ -63,6 +75,12 @@ jobs:
       # deps are installed here too.
       - name: Build the site
         run: nix develop .#html --command make ${{ inputs.analytics && 'html-release' || 'html' }}
+
+      # The skills' `online:` chapter pointers must resolve to real routes.
+      # check-skills.mjs only checks them against a reimplementation of MyST's
+      # slugging; this compares them with the routes the build emitted.
+      - name: Verify the skills' chapter URLs are real routes
+        run: nix develop .#html --command node scripts/check-skill-urls.mjs
 
       - name: Verify a site was produced
         run: |

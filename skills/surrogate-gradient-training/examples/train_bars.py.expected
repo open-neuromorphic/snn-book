@@ -1,0 +1,9 @@
+epoch   0: loss 8.858  test acc 0.703
+epoch   5: loss 3.455  test acc 0.922
+epoch  10: loss 2.072  test acc 1.000
+epoch  15: loss 1.396  test acc 1.000
+epoch  20: loss 1.076  test acc 1.000
+epoch  25: loss 0.898  test acc 1.000
+epoch  29: loss 0.799  test acc 1.000
+final test accuracy: 1.000
+plot saved to <repo>/skills/surrogate-gradient-training/examples/train_bars.png
