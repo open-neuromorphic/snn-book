@@ -52,7 +52,7 @@ describe('cite-this', () => {
     expect(entry).toContain('{{A Plain Chapter}}');
     expect(entry).toContain('author    = {Gaurav, Ramashish and Pedersen, Jens Egholm and Bogdan, Petrut}');
     expect(entry).toContain('booktitle = {{Practical Spiking Neural Networks}}');
-    expect(entry).toContain('/_build/cite-this-test/plain}');
+    expect(entry).toContain('/build/cite-this-test/plain}');
     // Nothing is gained by naming the editors twice.
     expect(entry).not.toMatch(/^\s*editor\s+=/m);
     expect(reference(block)).not.toContain('(Eds.)');
@@ -160,6 +160,23 @@ describe('cite-this', () => {
   it('falls back to the filename when the page declares no label', () => {
     const entry = bibtex(citationBlockFor('no-label.md', '# No Label\n'));
     expect(entry).toMatch(keyed('no-label'));
+  });
+
+  it.each([
+    // Checked against the published site: the source paths themselves are 404s.
+    ['topics/1_3_1_rate-enc.md', 'https://snnbook.net/topics/rate-enc'],
+    ['topics/0_why_snns.md', 'https://snnbook.net/topics/why-snns'],
+    [
+      'topics/a_point_neurons_discretization.md',
+      'https://snnbook.net/topics/a-point-neurons-discretization',
+    ],
+    ['topics/appendices.md', 'https://snnbook.net/topics/appendices'],
+  ])('links %s at the address MyST serves it from', (file, url) => {
+    const tree = { type: 'root', children: [] };
+    transform(tree, { path: path.join(ROOT, file) });
+    const block = tree.children.at(-1);
+    expect(bibtex(block)).toContain(`url       = {${url}}`);
+    expect(block.children[1].children.at(-1).url).toBe(url);
   });
 
   it('leaves front matter and the PDF build alone', () => {

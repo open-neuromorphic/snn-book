@@ -219,14 +219,38 @@ function readPageMeta(absPath) {
 }
 
 /**
+ * The slug MyST gives one segment of a page's path: the leading enumeration
+ * goes, the rest is lower-cased, and anything but `a-z0-9-` becomes a hyphen, so
+ * `1_3_1_rate-enc` -> `rate-enc` and `0_why_snns` -> `why-snns`.
+ *
+ * Mirrors `createSlug` in myst-cli (src/utils/fileInfo.ts), which is not
+ * available to a plugin. A leading year or 5+ digit number is kept there too.
+ *
+ * @param {string} segment a directory name, or a file name without extension
+ * @returns {string}
+ */
+function slugify(segment) {
+  const enumerated = !/^([12]\d{3}|\d{5})/.test(segment);
+  const name = (enumerated && segment.replace(/^[0-9_.-]+/, '')) || segment;
+  return name
+    .toLowerCase()
+    .replace(/&/g, '-and-')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 50);
+}
+
+/**
  * The site path MyST serves a page at. With `folders: true` the slug keeps the
- * source directory, so `topics/1_2_spiking.md` -> `/topics/1_2_spiking`.
+ * source directory, so `topics/1_2_spiking.md` -> `/topics/spiking`.
  *
  * @param {string} relPath source path relative to the project root
  * @returns {string}
  */
 function pageUrl(relPath) {
-  return `${SITE_URL}/${relPath.replace(/\.(md|ipynb)$/, '')}`;
+  const segments = relPath.replace(/\.(md|ipynb)$/, '').split('/');
+  return `${SITE_URL}/${segments.map(slugify).join('/')}`;
 }
 
 /**
@@ -339,7 +363,7 @@ const citeThis = {
   plugin: () => (tree, file) => {
     if (PDF_EXPORT || !file?.path) return tree;
     const absPath = path.resolve(file.path);
-    const relPath = path.relative(ROOT, absPath);
+    const relPath = path.relative(ROOT, absPath).split(path.sep).join('/');
     if (SKIP.has(relPath)) return tree;
 
     const page = readPageMeta(absPath);
