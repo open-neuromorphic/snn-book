@@ -8,24 +8,50 @@ numbering:
 ```{draft}
 ```
 
-**Rate Encoding** is a prevalent form of encoding continuous values to discrete
-spikes, and is quite easy to work with. This is because it relates well to the
-Deep Learning networks and training methodologies (that researchers leverage
-to train SNNs – discussed in the later chapters). The core idea behind Rate
-Encoding is to represent continuous values via a spike _rate_ over time (i.e.,
-number of spikes averaged over time), e.g., 20Hz, 25Hz, etc. – such that the
-spike rate is _proportional_ to the input value. Here, we discuss two popular
-methods of rate encoding: **Count Rate Encoding** (also commonly known as
-**Frequency Rate Encoding**) and **Population Rate Encoding**.
+In an SNN, **Rate Encoding** is a prevalent form of encoding continuous values
+to discrete spikes, and is quite easy to work with. This is because rate-coded
+SNNs relate well to the Deep Learning networks and training methodologies (that
+researchers leverage to train SNNs – discussed in the later chapters). The core
+idea behind Rate Encoding is to represent continuous values via a spike _rate_
+over time (i.e., number of spikes averaged over time), e.g., 20Hz, 25Hz, etc. –
+such that the spike rate is _proportional_ to the input value, and thus,
+represents it. Here, we discuss two popular methods of rate encoding: **Count
+Rate Encoding** (also commonly known as **Frequency Rate Encoding**) and
+**Population Rate Encoding**.
 
 ## Count/Frequency Rate Encoding
-This encoding method is a standard approach used in most Spiking Neural Networks.
-The idea is to have **one** spike generator _per input dimension_ to encode
-continuous values to binary spikes. That one spike generator can either be a
-mathematical function (e.g., **Poisson Encoding**) or a neuron (e.g., **Neuron
-Encoding**); these are described below in more detail.
+This encoding method is a standard approach used in most SNNs. The idea is to
+have _one_ spike generator _per input dimension_ to encode continuous values to
+binary spikes. That one spike generator can either be a mathematical function
+(e.g., **Poisson Encoding**) or a spiking neuron (e.g., **Neuron Encoding**);
+these are described below in more detail.
 
 ### Poisson Encoding
+In the **Poisson Encoding** method, continuous values are encoded to spikes via
+a _random process_, i.e., no neuron (of any kind) is involved. Consider a
+continuous-valued scalar input $x[t]$ that is to be encoded, normalized such
+that $x[t] \in [0, 1]$; the idea is to treat $x[t]$ as a firing rate, and to
+generate spikes randomly at that rate. In a Poisson process, spikes occur
+independently of each other, and for a small time-step $\Delta t$, the
+probability of a spike in that time-step is approximately the product of firing
+rate and $\Delta t$ [@DayanAbbott_2001_TheoreticalNeuroscience]. The following
+equations can therefore be used to encode $x[t]$ to a binary spike $S[t]$:
+
+\begin{equation}
+\begin{aligned}
+\label{eq:enc-poisson}
+p[t] &= r_\text{max} \times x[t] \times \Delta t && \text{(a)} \\
+S[t] &= \begin{cases}
+1 & \text{if } u[t] < p[t] \\
+0 & \text{otherwise}
+\end{cases} && \text{(b)}
+\end{aligned}
+\end{equation}
+
+where $r_\text{max}$ is the maximum firing rate (in Hz, reached when $x[t]=1$),
+$\Delta t$ is the duration of a time-step (in seconds), $p[t]$ is the spike
+probability, and $u[t]$ is a random number drawn uniformly from $[0, 1)$, afresh
+at each time-step and for each input dimension.
 
 ### Neuron Encoding
 In the **Neuron Encoding** method, continuous values are encoded to spikes via
