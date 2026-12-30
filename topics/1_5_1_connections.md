@@ -7,7 +7,7 @@ of performing more complex functions. For the line orientation problem
 introduced in [](#snn), we need a means of combining information from the three
 input sensors into signals which indicate the presence of different spatial
 features. The properties of the synapses between the input and hidden neurons
-determine how this information is combined. In this section, we first describe
+determine how this information is combined. Thus, starting with the fundamentals of SNNs, in this section, we first describe
 the behavior of individual synapses and spiking neurons, and then expand this
 description to represent connections between entire populations of neurons.
 
